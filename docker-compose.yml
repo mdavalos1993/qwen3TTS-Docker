@@ -1,0 +1,28 @@
+services:
+  qwen3-tts:
+    build:
+      context: .
+      args:
+        INSTALL_FLASH_ATTN: "0"
+    image: qwen3-tts-api:local
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_ID: ${MODEL_ID:-Qwen/Qwen3-TTS-Base}
+      MODEL_MODE: ${MODEL_MODE:-voice_clone}
+      DEVICE_MAP: ${DEVICE_MAP:-cuda:0}
+      DTYPE: ${DTYPE:-float16}
+      ATTN_IMPL: ${ATTN_IMPL:-sdpa}
+      HF_HOME: /models/hf
+      HUGGINGFACE_HUB_TOKEN: ${HUGGINGFACE_HUB_TOKEN:-}
+      NVIDIA_VISIBLE_DEVICES: all
+    volumes:
+      - hf-cache:/models/hf
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+
+volumes:
+  hf-cache:
